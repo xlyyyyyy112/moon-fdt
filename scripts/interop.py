@@ -39,6 +39,12 @@ def roundtrip(cli, source, root):
     run("dtc", "-I", "dtb", "-O", "dtb", "-o", oracle, roundtripped)
     compare(cli, source, oracle)
     assert run("fdtget", "-t", "s", oracle, "/", "compatible")
+    dts = root / "exported.dts"
+    dts.write_text(run(*cli, "dts", source) + "\n", encoding="utf-8")
+    rebuilt = root / "exported.dtb"
+    cpu = json.loads(run(*cli, "inspect", source))["boot_cpu"]
+    run("dtc", "-I", "dts", "-O", "dtb", "-b", cpu, "-o", rebuilt, dts)
+    compare(cli, source, rebuilt)
 
 
 def test_overlays(cli, root):
@@ -56,7 +62,21 @@ def test_overlays(cli, root):
     run(*cli, "overlay", base, output, first, second)
     compare(cli, oracle, output)
     assert run("fdtget", "-t", "u", output, "/bus/sensor@20", "threshold") == "42"
-    changes = json.loads(run(*cli, "diff", base, output))
+    patch = root / "patch.json"
+    patch.write_text(run(*cli, "diff", base, output), encoding="utf-8")
+    changes = json.loads(patch.read_text(encoding="utf-8"))
+    replayed = root / "replayed.dtb"
+    run(*cli, "apply", base, patch, replayed)
+    compare(cli, output, replayed)
+    assert json.loads(run(*cli, "check", output)) == []
+    rules = ROOT / "tests" / "fixtures" / "contract.json"
+    assert json.loads(run(*cli, "verify", output, rules)) == []
+    assert json.loads(run(*cli, "verify", base, rules, expected=2))
+    snapshot = root / "snapshot.json"
+    snapshot.write_text(run(*cli, "inspect", output), encoding="utf-8")
+    imported = root / "imported.dtb"
+    run(*cli, "import", snapshot, imported)
+    compare(cli, output, imported)
     assert any(
         item["kind"] == "modified" and item["path"] == "/bus/controller@10"
         and item["property"] == "status" for item in changes
