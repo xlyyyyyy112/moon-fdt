@@ -1,0 +1,37 @@
+{
+  "node": "v18.19.1",
+  "dtc": "Version: DTC 1.7.0",
+  "timing_scope": "end-to-end subprocess wall time including startup and file I/O",
+  "scenarios": [
+    {
+      "devices": 64,
+      "modified_devices": 8,
+      "base_bytes": 9371,
+      "overlay_bytes": 1221,
+      "repeats": 3,
+      "libfdt_median_ms": 5.754,
+      "moonfdt_median_ms": 617.271,
+      "equivalent": true
+    },
+    {
+      "devices": 256,
+      "modified_devices": 32,
+      "base_bytes": 36791,
+      "overlay_bytes": 4552,
+      "repeats": 3,
+      "libfdt_median_ms": 19.42,
+      "moonfdt_median_ms": 595.412,
+      "equivalent": true
+    },
+    {
+      "devices": 1024,
+      "modified_devices": 128,
+      "base_bytes": 149711,
+      "overlay_bytes": 18011,
+      "repeats": 3,
+      "libfdt_median_ms": 235.442,
+      "moonfdt_median_ms": 961.411,
+      "equivalent": true
+    }
+  ]
+}
