@@ -1,0 +1,186 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "xlyyyyyy112/moon-fdt"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn apply_changes(Tree, Array[Change]) -> Tree raise FdtError
+
+pub fn apply_overlay(Tree, Tree) -> Tree raise FdtError
+
+pub fn bytes_hex(Bytes) -> String
+
+pub fn cells(Bytes) -> Array[UInt32] raise FdtError
+
+pub fn compare_links(Array[Reference], Array[Reference]) -> LinkChanges
+
+pub fn decode(Bytes) -> Tree raise FdtError
+
+pub fn diff(Tree, Tree) -> Array[Change]
+
+pub fn encode(Tree) -> Bytes raise FdtError
+
+pub fn encode_cells(Array[UInt32]) -> Bytes
+
+pub fn encode_strings(Array[String]) -> Bytes raise FdtError
+
+pub fn inspect_contract(Tree, Array[Expectation]) -> Array[Issue]
+
+pub fn parse_changes(@json.Json) -> Array[Change] raise FdtError
+
+pub fn parse_contract(@json.Json) -> Array[Expectation] raise FdtError
+
+pub fn parse_hex(String) -> Bytes raise FdtError
+
+pub fn string_list(Bytes) -> Array[String] raise FdtError
+
+pub fn tree_from_json(@json.Json) -> Tree raise FdtError
+
+// Errors
+#derive(@debug.Debug)
+pub(all) suberror FdtError {
+  Invalid(String)
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct AddressRange {
+  child : UInt64
+  parent : UInt64
+  size : UInt64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Change {
+  kind : ChangeKind
+  path : String
+  property : String?
+  before : Bytes?
+  after : Bytes?
+}
+pub fn Change::json(Self) -> @json.Json
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ChangeKind {
+  Added
+  Removed
+  Modified
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Expectation {
+  NodeExists(String)
+  NodeAbsent(String)
+  HasProperty(String, String)
+  PropertyEquals(String, String, Bytes)
+  RegionEquals(String, Int32, Region)
+  HasCompatible(String, String)
+  LinkedTo(String, String, String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Interrupt {
+  controller : String
+  specifier : Array[UInt32]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Issue {
+  path : String
+  property : String?
+  message : String
+}
+pub fn Issue::json(Self) -> @json.Json
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LinkChanges {
+  added : Array[Reference]
+  removed : Array[Reference]
+}
+pub fn LinkChanges::json(Self) -> @json.Json
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LocatedNode {
+  path : String
+  name : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MemoryLayout {
+  ram : Array[MemoryRegion]
+  reservations : Array[MemoryRegion]
+  available : Array[Region]
+}
+pub fn MemoryLayout::json(Self) -> @json.Json
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MemoryRegion {
+  path : String
+  region : Region
+}
+
+pub struct Node {
+  name : String
+  properties : Map[String, Bytes]
+  children : Map[String, Node]
+}
+pub fn Node::add(Self, Self) -> Unit raise FdtError
+pub fn Node::child(Self, String) -> Self?
+pub fn Node::child_names(Self) -> Array[String]
+pub fn Node::name(Self) -> String
+pub fn Node::new(String) -> Self
+pub fn Node::property(Self, String) -> Bytes?
+pub fn Node::property_names(Self) -> Array[String]
+pub fn Node::set(Self, String, Bytes) -> Unit raise FdtError
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Reference {
+  consumer : String
+  property : String
+  provider : String
+  arguments : Array[UInt32]
+}
+pub fn Reference::json(Self) -> @json.Json
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Region {
+  address : UInt64
+  size : UInt64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Reservation {
+  address : UInt64
+  size : UInt64
+}
+
+pub struct Tree {
+  root : Node
+  reservations : Array[Reservation]
+  boot_cpu : UInt32
+}
+pub fn Tree::at(Self, String) -> Node?
+pub fn Tree::boot_cpu(Self) -> UInt32
+pub fn Tree::compatible_nodes(Self, String) -> Array[LocatedNode] raise FdtError
+pub fn Tree::interrupts(Self, String) -> Array[Interrupt] raise FdtError
+pub fn Tree::json(Self) -> @json.Json
+pub fn Tree::memory_layout(Self) -> MemoryLayout raise FdtError
+pub fn Tree::new(reservations? : Array[Reservation], boot_cpu? : UInt32) -> Self
+pub fn Tree::phandles(Self) -> Map[UInt32, String] raise FdtError
+pub fn Tree::ranges(Self, String) -> Array[AddressRange]? raise FdtError
+pub fn Tree::references(Self, String, String, String) -> Array[Reference] raise FdtError
+pub fn Tree::regions(Self, String) -> Array[Region] raise FdtError
+pub fn Tree::reservations(Self) -> Array[Reservation]
+pub fn Tree::resolve_alias(Self, String) -> String? raise FdtError
+pub fn Tree::resource_links(Self) -> Array[Reference] raise FdtError
+pub fn Tree::root(Self) -> Node
+pub fn Tree::to_dts(Self) -> String raise FdtError
+pub fn Tree::translate(Self, String, Region) -> Region raise FdtError
+pub fn Tree::validate(Self) -> Array[Issue] raise FdtError
+
+// Type aliases
+
+// Traits

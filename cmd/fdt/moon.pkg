@@ -1,6 +1,8 @@
 import {
   "xlyyyyyy112/moon-fdt" @dt,
   "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/encoding/utf8",
 }
 
 pkgtype(kind: "executable")
