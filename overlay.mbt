@@ -1,10 +1,10 @@
 ///|
 /// Apply an overlay atomically, leaving both input trees available for reuse.
 pub fn apply_overlay(base : Tree, overlay : Tree) -> Tree raise FdtError {
-  let result = decode(encode(base))
-  let patch = decode(encode(overlay))
-  let handles : Map[UInt32, Node] = Map([])
-  let delta = index_handles(result.root, handles)
+  let result = clone_tree(base)
+  let patch = clone_tree(overlay)
+  let handles : Map[UInt32, String] = Map([])
+  let delta = index_handles(result.root, "/", handles)
   shift_handles(patch.root, delta)
   if patch.root.child("__local_fixups__") is Some(fixups) {
     local_fixups(patch.root, fixups, delta)
@@ -16,13 +16,13 @@ pub fn apply_overlay(base : Tree, overlay : Tree) -> Tree raise FdtError {
   let targets : Map[String, String] = Map([])
   for name, fragment in patch.root.children {
     if fragment.child("__overlay__") is Some(content) {
-      let path = target_path(result, fragment, handles)
+      let path = target_path(fragment, handles)
       guard result.at(path) is Some(destination) else {
         raise Invalid("missing overlay target: " + path)
       }
       merge_node(destination, content)
       targets.set(name, path)
-      ignore(index_handles(result.root, handles))
+      add_fragment_handles(content, path, handles)
     }
   }
   update_symbols(result, patch, targets)
@@ -62,25 +62,50 @@ fn read_handle(node : Node) -> UInt32? raise FdtError {
 ///|
 fn index_handles(
   node : Node,
-  index : Map[UInt32, Node],
+  path : String,
+  index : Map[UInt32, String],
 ) -> UInt32 raise FdtError {
-  let mut highest = 0U
-  if read_handle(node) is Some(id) {
-    if index.get(id) is Some(other) && !physical_equal(node, other) {
-      raise Invalid("duplicate phandle")
-    }
-    index.set(id, node)
-    highest = id
-  }
+  let mut highest = add_handle(node, path, index)
   for name, child in node.children {
-    if !name.has_prefix("__") {
-      let id = index_handles(child, index)
+    if path != "/" ||
+      (
+        name != "__symbols__" &&
+        name != "__fixups__" &&
+        name != "__local_fixups__"
+      ) {
+      let id = index_handles(child, child_path(path, name), index)
       if id > highest {
         highest = id
       }
     }
   }
   highest
+}
+
+///|
+fn add_handle(
+  node : Node,
+  path : String,
+  index : Map[UInt32, String],
+) -> UInt32 raise FdtError {
+  guard read_handle(node) is Some(id) else { return 0U }
+  if index.get(id) is Some(other) && other != path {
+    raise Invalid("duplicate phandle")
+  }
+  index.set(id, path)
+  id
+}
+
+///|
+fn add_fragment_handles(
+  node : Node,
+  path : String,
+  index : Map[UInt32, String],
+) -> Unit raise FdtError {
+  ignore(add_handle(node, path, index))
+  for name, child in node.children {
+    add_fragment_handles(child, child_path(path, name), index)
+  }
 }
 
 ///|
@@ -217,15 +242,13 @@ fn external_fixups(
 
 ///|
 fn target_path(
-  base : Tree,
   fragment : Node,
-  handles : Map[UInt32, Node],
+  handles : Map[UInt32, String],
 ) -> String raise FdtError {
   if fragment.property("target") is Some(value) {
     let id = cell(value)
     if id != 0U {
-      guard handles.get(id) is Some(node) &&
-        find_node_path(base.root, node, "/") is Some(path) else {
+      guard handles.get(id) is Some(path) else {
         raise Invalid("target phandle does not exist")
       }
       return path
@@ -244,19 +267,6 @@ fn child_path(parent : String, name : String) -> String {
   } else {
     parent + "/" + name
   }
-}
-
-///|
-fn find_node_path(current : Node, target : Node, path : String) -> String? {
-  if physical_equal(current, target) {
-    return Some(path)
-  }
-  for name, child in current.children {
-    if find_node_path(child, target, child_path(path, name)) is Some(found) {
-      return Some(found)
-    }
-  }
-  None
 }
 
 ///|

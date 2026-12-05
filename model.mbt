@@ -117,3 +117,25 @@ pub fn Tree::at(self : Tree, path : String) -> Node? {
   }
   Some(current)
 }
+
+///|
+fn clone_tree(tree : Tree) -> Tree raise FdtError {
+  {
+    root: clone_node(tree.root, 0),
+    reservations: tree.reservations.copy(),
+    boot_cpu: tree.boot_cpu,
+  }
+}
+
+///|
+fn clone_node(source : Node, depth : Int32) -> Node raise FdtError {
+  guard depth < 256 else { raise Invalid("tree nesting limit") }
+  let copy = Node::new(source.name)
+  for name, value in source.properties {
+    copy.properties.set(name, value)
+  }
+  for name, child in source.children {
+    copy.children.set(name, clone_node(child, depth + 1))
+  }
+  copy
+}

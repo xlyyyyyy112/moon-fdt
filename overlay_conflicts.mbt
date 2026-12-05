@@ -2,12 +2,12 @@
 fn preserve_base_handles(
   base : Tree,
   patch : Tree,
-  handles : Map[UInt32, Node],
+  handles : Map[UInt32, String],
 ) -> Unit raise FdtError {
   let substitutions : Map[UInt32, UInt32] = Map([])
   for _, fragment in patch.root.children {
     if fragment.child("__overlay__") is Some(content) {
-      let path = target_path(base, fragment, handles) catch { _ => continue }
+      let path = target_path(fragment, handles) catch { _ => continue }
       if base.at(path) is Some(existing) {
         collect_substitutions(existing, content, substitutions)
       }
