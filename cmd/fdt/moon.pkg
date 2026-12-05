@@ -1,0 +1,12 @@
+import {
+  "xlyyyyyy112/moon-fdt" @dt,
+  "moonbitlang/core/env",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "js"
+
+options(
+  link: { "js": { "format": "cjs" } },
+)

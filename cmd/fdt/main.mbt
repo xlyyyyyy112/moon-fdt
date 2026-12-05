@@ -1,0 +1,64 @@
+///|
+fn usage() -> Unit {
+  println("moon-fdt inspect INPUT")
+  println("moon-fdt get INPUT NODE PROPERTY [hex|cells|strings]")
+  println("moon-fdt roundtrip INPUT OUTPUT")
+  println("moon-fdt overlay BASE OUTPUT PATCH [PATCH ...]")
+  println("moon-fdt diff BEFORE AFTER")
+}
+
+///|
+fn run(args : Array[String]) -> Unit raise @dt.FdtError {
+  match args {
+    ["inspect", input] => println(load_tree(input).json().stringify())
+    ["roundtrip", input, output] => save_tree(output, load_tree(input))
+    ["diff", left, right] => {
+      let before = load_tree(left)
+      let after = load_tree(right)
+      println(
+        Json::array(@dt.diff(before, after).map(fn(change) { change.json() })).stringify(),
+      )
+    }
+    ["get", input, path, property, .. mode] => {
+      guard load_tree(input).at(path) is Some(node) &&
+        node.property(property) is Some(value) else {
+        raise @dt.Invalid("missing node or property")
+      }
+      match mode {
+        [] | ["hex"] => println(@dt.bytes_hex(value))
+        ["cells"] =>
+          println(
+            Json::array(
+              @dt.cells(value).map(fn(n) { Json::number(n.to_double()) }),
+            ).stringify(),
+          )
+        ["strings"] =>
+          println(
+            Json::array(@dt.string_list(value).map(fn(s) { Json::string(s) })).stringify(),
+          )
+        _ => raise @dt.Invalid("invalid output mode")
+      }
+    }
+    ["overlay", base, output, first, .. rest] => {
+      let mut tree = @dt.apply_overlay(load_tree(base), load_tree(first))
+      for path in rest {
+        tree = @dt.apply_overlay(tree, load_tree(path))
+      }
+      save_tree(output, tree)
+    }
+    [] | ["--help"] | ["-h"] => usage()
+    _ => raise @dt.Invalid("invalid command; see --help")
+  }
+}
+
+///|
+fn main {
+  let args = @env.args()
+  let command : Array[String] = []
+  for i in 2..<args.length() {
+    command.push(args[i])
+  }
+  run(command) catch {
+    @dt.Invalid(message) => fail(message)
+  }
+}
