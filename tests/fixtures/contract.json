@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "checks": [
+    {"kind": "exists", "path": "/bus/sensor@24"},
+    {"kind": "compatible", "path": "/", "value": "moon,fdt-test"},
+    {"kind": "region", "path": "/bus/sensor@20", "index": 0, "address": "32", "size": "4"},
+    {"kind": "bytes", "path": "/bus/sensor@20", "property": "threshold", "hex": "0000002a"},
+    {"kind": "bytes", "path": "/bus/controller@10", "property": "status", "hex": "6f6b617900"}
+  ]
+}
