@@ -1,0 +1,19 @@
+/dts-v1/;
+/plugin/;
+
+&bus {
+    child: sensor@20 {
+        reg = <0x20 4>;
+        controller = <&controller>;
+        peer = <&peer>;
+    };
+
+    peer: sensor@24 {
+        reg = <0x24 4>;
+        peer = <&child>;
+    };
+};
+
+&controller {
+    status = "okay";
+};

@@ -1,0 +1,10 @@
+/dts-v1/;
+/plugin/;
+
+&child {
+    threshold = <42>;
+};
+
+&{/bus/sensor@24} {
+    status = "okay";
+};
