@@ -138,6 +138,12 @@ pub fn Tree::memory_layout(self : Tree) -> MemoryLayout raise FdtError {
     for name, node in root.children {
       if enabled(node) {
         let path = "/reserved-memory/" + name
+        guard node.property("reg") is Some(_) else {
+          if node.property("size") is Some(_) {
+            raise Invalid("dynamic reserved-memory address is unknown: " + path)
+          }
+          raise Invalid("reserved-memory node requires reg or size: " + path)
+        }
         for region in self.regions(path) {
           reservations.push({
             path,

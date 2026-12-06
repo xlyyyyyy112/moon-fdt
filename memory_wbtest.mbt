@@ -23,6 +23,29 @@ fn memory_tree() -> Tree raise FdtError {
 }
 
 ///|
+test "dynamic reservations cannot be reported as available memory" {
+  let tree = memory_tree()
+  let reserved = tree.at("/reserved-memory").unwrap()
+  let dynamic = Node::new("dma-pool")
+  dynamic.set("size", encode_cells([8U]))
+  reserved.add(dynamic)
+  let result = Ok(tree.memory_layout()) catch { e => Err(e) }
+  assert_true(
+    result
+    is Err(
+      Invalid(
+        "dynamic reserved-memory address is unknown: /reserved-memory/dma-pool",
+      ),
+    ),
+  )
+  dynamic.set("status", encode_strings(["disabled"]))
+  assert_eq(tree.memory_layout().reservations.length(), 2)
+  dynamic.set("status", encode_strings(["okay"]))
+  dynamic.set("reg", encode_cells([8U, 8U]))
+  assert_eq(tree.memory_layout().reservations.length(), 3)
+}
+
+///|
 test "physical memory coalesces then subtracts overlapping reserved intervals" {
   let tree = memory_tree()
   let layout = tree.memory_layout()
