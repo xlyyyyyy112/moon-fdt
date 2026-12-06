@@ -89,6 +89,23 @@ CASES = (
         ),
     ),
     Case(
+        "underscore-prefixed-hardware-node",
+        BASE,
+        ("""
+        /dts-v1/;
+        /plugin/;
+        &a {
+            ctrl: __controller {
+                link = <&ctrl &ctrl &ctrl>;
+            };
+        };
+        """,),
+        (
+            ("/first/__controller", "phandle", (92,)),
+            ("/first/__controller", "link", (92, 92, 92)),
+        ),
+    ),
+    Case(
         "same-symbol-targeted-twice",
         BASE,
         ("""
@@ -164,6 +181,7 @@ def run_case(cli, workspace, case):
     if reference_run.returncode:
         raise AssertionError(reference_run.stderr)
     run(*cli, "overlay", base, result, *overlays)
+    assert json.loads(run(*cli, "check", result)) == [], case.name
     assert json.loads(run(*cli, "inspect", reference)) == json.loads(run(*cli, "inspect", result)), case.name
     for path, property_name, expected in case.checks:
         value = json.loads(run(*cli, "get", result, path, property_name, "cells"))

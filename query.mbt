@@ -17,7 +17,8 @@ fn visit_nodes(
   let names = node.child_names()
   names.sort()
   for name in names {
-    if node.child(name) is Some(child) {
+    if (depth != 0 || !overlay_metadata(name)) &&
+      node.child(name) is Some(child) {
       visit_nodes(child, child_path(path, name), visit, depth + 1)
     }
   }

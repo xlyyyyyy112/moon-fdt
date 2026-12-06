@@ -75,6 +75,9 @@ pub fn Node::add(self : Node, child : Node) -> Unit raise FdtError {
   guard name_valid(child.name) && !self.children.contains(child.name) else {
     raise Invalid("invalid or duplicate child name")
   }
+  guard !contains_node(child, self, 0) else {
+    raise Invalid("cannot attach a node to itself or its descendants")
+  }
   self.children.set(child.name, child)
 }
 
@@ -138,4 +141,22 @@ fn clone_node(source : Node, depth : Int32) -> Node raise FdtError {
     copy.children.set(name, clone_node(child, depth + 1))
   }
   copy
+}
+
+///|
+fn contains_node(
+  node : Node,
+  target : Node,
+  depth : Int32,
+) -> Bool raise FdtError {
+  guard depth < 256 else { raise Invalid("tree nesting limit") }
+  if physical_equal(node, target) {
+    return true
+  }
+  for _, child in node.children {
+    if contains_node(child, target, depth + 1) {
+      return true
+    }
+  }
+  false
 }

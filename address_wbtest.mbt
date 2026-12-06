@@ -88,3 +88,14 @@ test "do not flatten a multi-cell PCI address into 64 bits" {
     (Ok(tree.regions("/bus/sensor@20")) catch { e => Err(e) }) is Err(_),
   )
 }
+
+///|
+test "identity translation validates the full 64-bit region" {
+  let tree = mapped_tree()
+  let valid : Region = { address: 0xffffffffffffffffUL, size: 1UL, }
+  let invalid : Region = { address: 0xffffffffffffffffUL, size: 2UL, }
+  assert_eq(tree.translate("/", valid), valid)
+  assert_true(
+    (Ok(tree.translate("/", invalid)) catch { e => Err(e) }) is Err(_),
+  )
+}

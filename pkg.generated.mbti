@@ -136,7 +136,7 @@ pub fn Node::property(Self, String) -> Bytes?
 pub fn Node::property_names(Self) -> Array[String]
 pub fn Node::set(Self, String, Bytes) -> Unit raise FdtError
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, Hash, @debug.Debug)
 pub(all) struct Reference {
   consumer : String
   property : String

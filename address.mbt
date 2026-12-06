@@ -128,6 +128,7 @@ pub fn Tree::translate(
   bus : String,
   region : Region,
 ) -> Region raise FdtError {
+  ignore(span(region))
   let mut path = bus
   let mut address = region.address
   while path != "/" {

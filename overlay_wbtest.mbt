@@ -82,3 +82,48 @@ test "phandle overflow and inconsistent aliases fail" {
   base.root.set("linux,phandle", encode_cells([17U]))
   assert_true((Ok(apply_overlay(base, patch)) catch { e => Err(e) }) is Err(_))
 }
+
+///|
+test "local fixups preserve repeated unaligned references in one property" {
+  let base = sample_tree()
+  base.root.set("phandle", encode_cells([20U]))
+  let (patch, body) = test_overlay("/bus")
+  let device = Node::new("__controller")
+  device.set("phandle", encode_cells([1U]))
+  device.set("references", b"A\x00\x00\x00\x01B\x00\x00\x00\x01")
+  body.add(device)
+  let fixups = Node::new("__local_fixups__")
+  let fragment = Node::new("fragment@0")
+  let nested = Node::new("__overlay__")
+  let fix_device = Node::new("__controller")
+  fix_device.set("references", encode_cells([1U, 6U]))
+  nested.add(fix_device)
+  fragment.add(nested)
+  fixups.add(fragment)
+  patch.root.add(fixups)
+  let merged = apply_overlay(base, patch)
+  let result = merged.at("/bus/__controller").unwrap()
+  assert_eq(result.property("phandle"), Some(encode_cells([21U])))
+  assert_eq(
+    result.property("references"),
+    Some(b"A\x00\x00\x00\x15B\x00\x00\x00\x15"),
+  )
+}
+
+///|
+test "combined overlay cannot exceed the DTB nesting limit" {
+  let tree = Tree::new()
+  let mut node = tree.root
+  let mut path = "/"
+  for _ in 0..<255 {
+    let child = Node::new("n")
+    node.add(child)
+    node = child
+    path = child_path(path, "n")
+  }
+  let (patch, body) = test_overlay(path)
+  body.add(Node::new("child"))
+  let merged = Ok(apply_overlay(tree, patch)) catch { e => Err(e) }
+  assert_true(merged is Err(_))
+  assert_true(node.child("child") is None)
+}

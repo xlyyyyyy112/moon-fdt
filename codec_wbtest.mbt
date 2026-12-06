@@ -106,3 +106,15 @@ test "typed properties reject malformed lengths and embedded null" {
     "", "MoonBit", "月兔",
   ])
 }
+
+///|
+test "node builder refuses direct and indirect cycles" {
+  let first = Node::new("first")
+  let second = Node::new("second")
+  let direct = Ok(first.add(first)) catch { e => Err(e) }
+  assert_true(direct is Err(_))
+  first.add(second)
+  let indirect = Ok(second.add(first)) catch { e => Err(e) }
+  assert_true(indirect is Err(_))
+  assert_true(second.child("first") is None)
+}

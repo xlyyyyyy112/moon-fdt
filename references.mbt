@@ -1,5 +1,5 @@
 ///|
-#derive(Eq, Debug)
+#derive(Eq, Hash, Debug)
 pub(all) struct Reference {
   consumer : String
   property : String
@@ -147,29 +147,31 @@ pub fn compare_links(
   before : Array[Reference],
   after : Array[Reference],
 ) -> LinkChanges {
-  let consumed : Array[Bool] = Array::make(after.length(), false)
-  let removed : Array[Reference] = []
-  for link in before {
-    let mut match_index = -1
-    for i in 0..<after.length() {
-      if !consumed[i] && link == after[i] {
-        match_index = i
-        break
-      }
-    }
-    if match_index < 0 {
-      removed.push(link)
+  {
+    added: unmatched_links(after, before),
+    removed: unmatched_links(before, after),
+  }
+}
+
+///|
+fn unmatched_links(
+  links : Array[Reference],
+  other : Array[Reference],
+) -> Array[Reference] {
+  let counts : Map[Reference, Int32] = Map([])
+  for link in other {
+    counts.set(link, counts.get_or_default(link, 0) + 1)
+  }
+  let unmatched : Array[Reference] = []
+  for link in links {
+    let available = counts.get_or_default(link, 0)
+    if available == 0 {
+      unmatched.push(link)
     } else {
-      consumed[match_index] = true
+      counts.set(link, available - 1)
     }
   }
-  let added : Array[Reference] = []
-  for i, link in after {
-    if !consumed[i] {
-      added.push(link)
-    }
-  }
-  { added, removed, }
+  unmatched
 }
 
 ///|

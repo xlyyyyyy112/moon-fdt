@@ -37,3 +37,15 @@ test "audit detects overflowing reservation without losing exact address" {
   assert_eq(issues[0].property, None)
   assert_eq(decode(encode(tree)).reservations(), tree.reservations())
 }
+
+///|
+test "symbol names that match hardware properties retain metadata semantics" {
+  let tree = mapped_tree()
+  let symbols = Node::new("__symbols__")
+  symbols.set("phandle", encode_strings(["/bus/sensor@20"]))
+  symbols.set("compatible", encode_strings(["/bus"]))
+  tree.root.add(symbols)
+  assert_eq(tree.validate(), [])
+  assert_eq(tree.phandles().get(12U), Some("/bus/sensor@20"))
+  assert_eq(tree.compatible_nodes("/bus"), [])
+}

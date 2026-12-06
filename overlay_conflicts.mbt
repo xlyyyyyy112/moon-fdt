@@ -15,7 +15,9 @@ fn preserve_base_handles(
   }
   if !substitutions.is_empty() &&
     patch.root.child("__local_fixups__") is Some(fixups) {
-    replace_local_references(patch.root, fixups, substitutions)
+    local_fixups(patch.root, fixups, fn(id) {
+      substitutions.get_or_default(id, id)
+    })
   }
 }
 
@@ -42,36 +44,5 @@ fn collect_substitutions(
     if base.child(name) is Some(existing) {
       collect_substitutions(existing, child, substitutions)
     }
-  }
-}
-
-///|
-fn replace_local_references(
-  node : Node,
-  fixups : Node,
-  substitutions : Map[UInt32, UInt32],
-) -> Unit raise FdtError {
-  for name, offsets in fixups.properties {
-    guard offsets.length() % 4 == 0 else {
-      raise Invalid("invalid local fixup offsets")
-    }
-    for i in 0..<(offsets.length() / 4) {
-      let offset = u32(offsets, i * 4)
-      guard node.property(name) is Some(value) &&
-        value.length() >= 4 &&
-        offset <= (value.length() - 4).reinterpret_as_uint() else {
-        raise Invalid("local reference outside property")
-      }
-      let id = u32(value, offset.reinterpret_as_int())
-      if substitutions.get(id) is Some(target) {
-        replace_cell(node, name, offset, None, target)
-      }
-    }
-  }
-  for name, nested in fixups.children {
-    guard node.child(name) is Some(child) else {
-      raise Invalid("local fixup node missing")
-    }
-    replace_local_references(child, nested, substitutions)
   }
 }
