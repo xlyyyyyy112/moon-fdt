@@ -29,6 +29,19 @@ test "DTB property encodings and reservation survive roundtrip" {
 }
 
 ///|
+test "DTB hostile offsets and section sizes fail before slicing" {
+  let encoded = encode(sample_tree())
+  for offset in [4, 8, 12, 16, 32, 36] {
+    let data = encoded.to_array()
+    for i in 0..<4 {
+      data[offset + i] = b'\xff'
+    }
+    let outcome = Ok(decode(Bytes::from_array(data))) catch { e => Err(e) }
+    assert_true(outcome is Err(_))
+  }
+}
+
+///|
 test "every truncated prefix is rejected" {
   let encoded = encode(sample_tree())
   for n in 0..<encoded.length() {
