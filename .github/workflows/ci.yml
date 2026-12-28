@@ -12,8 +12,9 @@ jobs:
           node-version: '22'
       - name: Install MoonBit
         run: |
-          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- '1.0.0-rc3+59b6157b9'
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - run: moonc -v 2>&1 | grep -F '1.0.0-rc3+59b6157b9'
       - run: moon version --all
       - run: moon fmt --check
       - run: moon check --target js --deny-warn
