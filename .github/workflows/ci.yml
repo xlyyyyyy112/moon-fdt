@@ -14,6 +14,7 @@ jobs:
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - run: moon version --all
       - run: moon fmt --check
       - run: moon check --target js --deny-warn
       - run: moon build --target js --deny-warn

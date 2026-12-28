@@ -2,6 +2,10 @@
 
 用 MoonBit 读取和写入扁平设备树，离线应用二进制设备树补丁，并检查合并前后的差异。库的编解码和叠加逻辑可在 JS、Wasm GC 等 MoonBit 后端使用。命令行在 Node.js 上运行。
 
+## 安装库
+
+在已有 MoonBit 项目中执行 `moon add xlyyyyyy112/moon-fdt@0.1.0`。以下仓库示例使用 moonc 1.0.0-rc3 和 Node.js，运行前可用 `moon version --all` 查看工具链。
+
 ## 构建和运行
 
 在 MoonBit 1.0 RC 工具链和 Node.js 环境中执行：
