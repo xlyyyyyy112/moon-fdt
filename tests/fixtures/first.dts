@@ -2,6 +2,9 @@
 /plugin/;
 
 &bus {
+    #address-cells = <1>;
+    #size-cells = <1>;
+
     child: sensor@20 {
         reg = <0x20 4>;
         controller = <&controller>;
